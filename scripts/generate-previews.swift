@@ -19,7 +19,11 @@ struct PreviewGenerator {
             view: MenuBarShowcaseView(),
             to: docsDir.appendingPathComponent("preview-menubar.png")
         )
-        print("Generated docs/preview-desktop.png and docs/preview-menubar.png")
+        try render(
+            view: SocialPreviewShowcaseView(),
+            to: docsDir.appendingPathComponent("social-preview.png")
+        )
+        print("Generated docs/preview-desktop.png, docs/preview-menubar.png, and docs/social-preview.png")
     }
 
     @MainActor
@@ -571,5 +575,72 @@ struct MenuBarShowcaseView: View {
             Spacer()
             Text(value).font(.system(size: 11, weight: .medium))
         }
+    }
+}
+
+// MARK: - GitHub Social Preview (1280x640 @2x)
+
+struct SocialPreviewShowcaseView: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.14, green: 0.15, blue: 0.48),
+                    Color(red: 0.34, green: 0.18, blue: 0.62),
+                    Color(red: 0.12, green: 0.28, blue: 0.72)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            RadialGradient(
+                colors: [
+                    Color(red: 0.94, green: 0.42, blue: 0.64).opacity(0.45),
+                    .clear
+                ],
+                center: .topTrailing,
+                startRadius: 20,
+                endRadius: 400
+            )
+
+            HStack(spacing: 24) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.system(size: 26, weight: .bold))
+                            .foregroundStyle(Color(red: 0.24, green: 0.90, blue: 0.56))
+                        Text("IPBar")
+                            .font(.system(size: 32, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                    }
+
+                    Text("macOS 原生桌面\n「IP 核查」小组件")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.95))
+                        .lineSpacing(4)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        featurePill("双路 IP 对比 · 代理 & 直连")
+                        featurePill("Claude / Gemini / OpenAI 实测")
+                        featurePill("macOS 14+ · Apple Silicon & Intel")
+                    }
+                    .padding(.top, 4)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                PreviewMediumWidget(result: supportedSample, tinted: false)
+            }
+            .padding(.horizontal, 34)
+            .padding(.vertical, 28)
+        }
+        .frame(width: 640, height: 320)
+    }
+
+    private func featurePill(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.white.opacity(0.92))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.white.opacity(0.14), in: Capsule())
     }
 }
